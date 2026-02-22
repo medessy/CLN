@@ -1,0 +1,12 @@
+<x-app-layout>
+<x-slot name="header"><h2 class="font-semibold text-xl">Settlement Statement #{{ $statement->id }}</h2></x-slot>
+<div class="py-8"><div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+<div class="bg-white p-4 rounded shadow"><p>Fixed: ₦{{ number_format((float)$statement->fixed_total,2) }} | Variable: ₦{{ number_format((float)$statement->variable_total,2) }} | Adj: ₦{{ number_format((float)$statement->adjustment_total,2) }} | Grand: ₦{{ number_format((float)$statement->grand_total,2) }}</p><p>Status: {{ $statement->status }}</p></div>
+<div class="grid grid-cols-2 gap-4">
+<div class="bg-white p-4 rounded shadow"><h3 class="font-semibold">Add Adjustment</h3><form method="POST" action="{{ route('settlements.statements.adjustments.store',$statement) }}" class="space-y-2">@csrf<input type="number" step="0.01" name="amount" class="w-full rounded border-gray-300" placeholder="Amount" required><input type="text" name="reason" class="w-full rounded border-gray-300" placeholder="Reason" required><button class="px-3 py-2 bg-indigo-600 text-white rounded">Apply</button></form></div>
+<div class="bg-white p-4 rounded shadow"><h3 class="font-semibold">Approval Decision</h3><form method="POST" action="{{ route('settlements.statements.approve',$statement) }}" class="space-y-2">@csrf<select name="decision" class="w-full rounded border-gray-300"><option value="approved">Approve</option><option value="rejected">Reject</option></select><input name="comment" class="w-full rounded border-gray-300" placeholder="Comment"><button class="px-3 py-2 bg-green-600 text-white rounded">Submit Decision</button></form></div>
+</div>
+<div class="bg-white p-4 rounded shadow"><h3 class="font-semibold">Line Items</h3>@foreach($statement->lineItems as $line)<div class="text-sm border-b py-2">{{ $line->line_type }} | {{ $line->description }} | qty {{ $line->quantity }} × ₦{{ number_format((float)$line->unit_rate,4) }} = ₦{{ number_format((float)$line->amount,2) }}</div>@endforeach</div>
+<div class="bg-white p-4 rounded shadow"><h3 class="font-semibold">Approval Trail</h3>@forelse($statement->approvals as $approval)<div class="text-sm border-b py-2">{{ $approval->decision }} by user #{{ $approval->approved_by }} at {{ $approval->approved_at }} @if($approval->comment)- {{ $approval->comment }}@endif</div>@empty<p class="text-sm text-gray-500">No approvals yet.</p>@endforelse</div>
+</div></div>
+</x-app-layout>
